@@ -28,7 +28,7 @@ PLAN.md is the authority for scope and schedule: Workstreams 1, 2 and 4, with a 
 - Ablate each signal. Report negative results.
 - Optional: a pre-written list of known breast targets, hiding each in turn.
 
-**Cut (later work):** future risk (Workstream 3), new molecule design, simulation, web app, radiology (MRI, mammography). The Stage 0 gate (tumor vs normal, tissue of origin, out-of-distribution) is design unless time allows.
+**Cut (later work):** future risk (Workstream 3), new molecule design, simulation, web app, radiology heads beyond the audit (MRI, mammography, ultrasound; the data audit is PLAN.md Phase 8c, added 2026-11-28). The Stage 0 gate (tumor vs normal, tissue of origin, out-of-distribution) is design unless time allows.
 
 ## Data
 | Source | Use | Note |
@@ -38,6 +38,7 @@ PLAN.md is the authority for scope and schedule: Workstreams 1, 2 and 4, with a 
 | nationwidechildrens.org clinical patient table | Receptor descriptors | `nationwidechildrens.org_clinical_patient_brca.txt`; 1,097 patients; baseline IHC receptor calls plus HER2 FISH fallback |
 | GS-Subtype_labels.xlsx | Class mapping | |
 | GDC slides | Imaging pilot | 1,062 diagnostic-slide cases; subset only; needs a GPU |
+| TCIA radiology (TCGA-BRCA; Duke Breast MRI, DOI 10.7937/TCIA.e3sv-re93) | Radiology audit (PLAN.md Phase 8c) | Duke: 922 women, pre-op DCE-MRI, receptors, subtype, recurrence, no omics (public page, unverified by print). TCGA-BRCA radiology count not yet checked. |
 | DepMap, ChEMBL, Open Targets | Workstream 4 | not yet downloaded |
 | METABRIC (cBioPortal), HTAN, AURORA (TCIA) | Later / outside check | AURORA: 55 patients, images + clinical CC BY 4.0, molecular on dbGaP/GEO |
 
