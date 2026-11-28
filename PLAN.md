@@ -7,7 +7,7 @@ Read AGENTS.md and PROJECT_CONTEXT.md first. Tutor mode: explain, review, give s
 
 ## Timing
 Status as of 2026-11-27: Phases 1 to 3 are done. The presentation is 2026-12-08. Target: everything finished by Dec 2 to Dec 4, with Dec 5 to 7 as buffer and rehearsal.
-Tags: MUST / SHOULD / STRETCH. Cut order if behind: STRETCH, then ablations, then Workstream 2 recurrence, then imaging. Never cut: the leakage audit, the RNA-only line, the masked rediscovery.
+Tags: MUST / SHOULD / STRETCH. Cut order if behind: STRETCH, then radiology (Phase 8c, audit only), then ablations, then Workstream 2 recurrence, then slide imaging. Never cut: the leakage audit, the RNA-only line, the masked rediscovery.
 
 ## Scope update (2026-11-27)
 Workstreams 1, 2 and 4 from the full-vision roadmap, all in silico. Each Y gets its own head (a separate model) on shared inputs, evaluated on the same outer folds, through one `run_target(X, y)` function. Workstream 4 predicts no Y; it ranks genes per subtype group.
@@ -140,6 +140,16 @@ Uses Google's precomputed pathology embeddings for the Imaging Data Commons: Pat
 Test: every image-feature ID is in the omics index; the three comparisons use the same ID set.
 If TCGA-BRCA is not covered or cannot be mapped to patients, mark imaging design and move on.
 
+## Phase 8c: Radiology (mammography, MRI, ultrasound) (Dec 1-2) [SHOULD for the audit; head is pilot or design]
+Added 2026-11-28 at Thaarun's request: the vision includes all multimodal data, and radiology was previously cut without a data check. Nothing below is verified until printed.
+8c.1 Audit before modeling. For each modality (mammography, breast MRI, ultrasound), write down which public collection exists, how many patients, whether images link to a patient ID, and whether that patient is also in the 671-patient omics cohort. Start with TCIA (the TCGA-BRCA collection and its radiology; check the count and the modality list) and the Duke Breast Cancer MRI collection (TCIA, DOI 10.7937/TCIA.e3sv-re93). Report counts and access terms. Do not download images until sizes are printed.
+8c.2 What the Duke collection is, from its public page (read 2026-11-28): 922 women, pre-operative DCE-MRI, ER/PR/HER2, molecular subtype, grade, stage, recurrence outcomes and follow-up times; its only genomic field is the Oncotype score, so there are no omics and it cannot be fused with MLOmics. It is a separate imaging-only cohort.
+8c.3 Decision rule, written before any score. (a) If radiology exists for a useful number of the 671 omics patients (about 30 in the smallest group), run omics only, MRI only and fused on that intersection with the same protocol; pilot. (b) If not, run an MRI-only head on the Duke cohort for ER/PR/HER2 and subtype, with its own patient-level CV and folds (a separate result, not fused), pilot. (c) If neither is feasible by Dec 2, radiology is design and the slides name the data it would need.
+8c.4 Mammography and ultrasound: audit only; mark design unless the audit finds patient-linked images with labels and the time to process them.
+8c.5 Leakage: image features are fit and tuned inside the folds like any modality; Duke annotations and any clinical fields that restate the label are banned inputs for that head; per-patient averaging when a patient has several series.
+8c.6 Label every radiology claim pilot or design; none is validated.
+Test: radiology-feature IDs are a subset of the cohort used for that comparison; every comparison uses the same ID set.
+
 ## Phase 8b: Workstream 2, spread and recurrence (Dec 2) [MUST for node status; SHOULD for recurrence]
 8b.1 Node status from `ajcc_nodes_pathologic_pn`: N0 group (N0, N0 (i-), N0 (i+), N0 (mol+)) vs N+ (N1*, N2*, N3*); drop NX. Write the mapping in `docs/` before running. Inputs: omics, image, age. Banned: stage, pT, pN, pM.
 8b.2 Distant metastasis from `ajcc_metastasis_pathologic_pm`: M1 vs M0; drop MX. Report with an interval as pilot; if fewer than about 10 positives remain in the cohort, mark design.
@@ -177,7 +187,7 @@ Slide claims: RNA elastic-net is pilot; any Top-file number is not a result; ima
 - Nov 28: download the TCGA-CDR file; inspect the IDC embeddings; write `docs/target_registry.md`; start Phase 5: majority baseline, time one RNA fit, PAM50 nested CV on RNA; write `run_target`
 - Nov 29: Phase 5: the other Y values through `run_target`; the other omics modalities
 - Nov 30: Phase 6 fusion; download GDC mutations; start Phase 7
-- Dec 1: Phase 8 imaging (link embeddings to patients, compare omics, image, fused)
+- Dec 1: Phase 8 imaging (link embeddings to patients, compare omics, image, fused); start the Phase 8c radiology audit
 - Dec 2: finish Phase 7; Phase 8b Workstream 2; write the rediscovery rule file; download DepMap, ChEMBL, Open Targets
 - Dec 3: Phase 9 ranking with what is on disk
 - Dec 4: Phase 10 report, figures, slides, proposal placeholders
