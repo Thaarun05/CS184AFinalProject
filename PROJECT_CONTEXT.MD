@@ -39,6 +39,7 @@ PLAN.md is the authority for scope and schedule: Workstreams 1, 2 and 4, with a 
 | GS-Subtype_labels.xlsx | Class mapping | |
 | GDC slides | Imaging pilot | 1,062 diagnostic-slide cases; subset only; needs a GPU |
 | TCIA radiology (TCGA-BRCA; Duke Breast MRI, DOI 10.7937/TCIA.e3sv-re93) | Radiology audit (PLAN.md Phase 8c) | Duke: 922 women, pre-op DCE-MRI, receptors, subtype, recurrence, no omics (public page, unverified by print). TCGA-BRCA radiology count not yet checked. |
+| TCGA-CDR (`TCGA-CDR-SupplementalTableS1.xlsx`, sheet `TCGA-CDR`) | Recurrence labels (WS2) | Pan-cancer, 11,160 rows; BRCA 1,097. Saved as `data/interim/recurrence.csv`: PFI 669 patients / 91 events (primary), DFI 583 / 54 (secondary). Times in days. See `docs/data_notes.md`. |
 | DepMap, ChEMBL, Open Targets | Workstream 4 | not yet downloaded |
 | METABRIC (cBioPortal), HTAN, AURORA (TCIA) | Later / outside check | AURORA: 55 patients, images + clinical CC BY 4.0, molecular on dbGaP/GEO |
 
@@ -67,9 +68,10 @@ Wide omics matrices stay in pandas (MySQL InnoDB allows at most 1,017 columns pe
 - 2026-11-25: Phase 2 receptor audit complete. `receptors.csv` has 1,097 unique IDs; ER/PR use explicit IHC calls, HER2 uses IHC with FISH fallback, and all rows are retained with 25 documented flags for later sensitivity analysis.
 - 2026-11-27: Phase 3 complete. Original MLOmics matrices (671 patients; mRNA 18,206, miRNA 345, Methy 19,049, CNV 19,533 features, zero missing) saved as parquet in `data/processed/`; labels from `BRCA_label_num.csv` attached by position and verified against ER/HER2; `cohort.csv` and `load_xy()` in `src/data.py` with a passing test. Scope widened to Workstreams 1, 2 and 4; presentation date Dec 8.
 - 2026-11-28: Phase 4 complete. `src/splits.py` (`outer_folds`: 5-fold, stratified on PAM50, seed 42, returns patient IDs) with `tests/test_splits.py` passing; fold assignments saved in `results/folds.csv` (671 unique patients, 134 to 135 per fold; Normal has 6 to 7 per test fold); `results/leakage_audit.md` written (allowed and banned inputs per head, nested-CV rules, inner folds 3-fold); `CLAUDE.md` added so Claude Code loads AGENTS.md, this file and PLAN.md.
+- 2026-11-28: 8b.3 done. `src/cdr.py` builds `data/interim/recurrence.csv` from the TCGA-CDR sheet (669 of 671 cohort patients; dropped TCGA-OL-A66H for a missing time and TCGA-PL-A8LV for a time of 0, both censored). PFI is primary (91 events; the CDR notes recommend PFI); DFI is secondary (583 patients, 54 events; BRCA DFI derived from margin_status only). Times are in days; follow-up is short (median recorded PFI time 776 days), so 5-year AUC is doubtful. Details in `docs/data_notes.md`.
 
 ## Next steps
-1. Download the TCGA-CDR table (file id in PLAN.md) into `data/raw/clinical/`; print its sheet names, the BRCA row count, the PFI event count and which columns are PFI and DFI. Write `docs/target_registry.md` from the table in PLAN.md.
+1. `docs/target_registry.md` is written (2026-11-28); print cohort counts for each non-PAM50 target before modeling it. Optional cleanups in `src/cdr.py`: turn the ID checks into asserts, add a DFI assert (583 / 54), add `index_col=0`.
 2. Phase 5: majority baseline, time one RNA elastic-net fit, PAM50 nested CV using `results/folds.csv`, one label-shuffle check, then `run_target` for the other Y values.
 3. Inspect the IDC embedding folders (PLAN.md Phase 8) before relying on them.
 

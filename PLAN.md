@@ -21,7 +21,7 @@ Target registry (write it as `docs/target_registry.md` before modeling; counts a
 | 1 | Histology | Biotab `histological_type` | IDC 784 / ILC 203 / other 110 | pilot |
 | 2 | Lymph node status | Biotab `ajcc_nodes_pathologic_pn` | N0 about 516 vs N+ about 561 | pilot |
 | 2 | Distant metastasis at diagnosis | Biotab `ajcc_metastasis_pathologic_pm` | 22 positives | pilot with interval, or design |
-| 2 | Recurrence (PFI; DFI if events allow) | TCGA-CDR table | time-to-event | pilot |
+| 2 | Progression-free interval (PFI, primary); DFI secondary | TCGA-CDR table, `data/interim/recurrence.csv` | time-to-event; in the cohort PFI 669 patients / 91 events, DFI 583 / 54 | pilot (DFI with low-events flag) |
 | 4 | none (a ranking) | subtype groups from WS1; known drug targets as the test | ranking | pilot |
 Include a Y only if its smallest group has about 30 patients; otherwise report it with an interval as pilot, or as design. Stage is skipped as a separate Y (it is derived from the node and metastasis calls). The Stage 0 gate (tumor vs normal, tissue of origin, out-of-distribution) is design; see STRETCH.
 
@@ -32,7 +32,7 @@ Allowed and banned inputs per head (copy into `results/leakage_audit.md`):
 | ER, PR, HER2 | omics, image, mutations | the other receptors, PAM50 labels |
 | Histology | omics, image, mutations | none beyond the label itself |
 | Node, metastasis | omics, image, age | stage, pT, pN, pM |
-| Recurrence | age, stage, a few omics summaries, WS1 out-of-fold outputs | treatment fields |
+| Recurrence | age, stage, a few omics summaries, WS1 out-of-fold outputs | treatment fields; every CDR field used to derive the endpoints (`new_tumor_event_*`, `death_days_to`, `last_contact_days_to`, `vital_status`, `tumor_status`, `cause_of_death`, `margin_status`, OS/DSS/DFI/PFI columns) |
 Evaluate every head on the same outer folds, so a WS1 prediction for a held-out patient came from a model that never saw that patient and can feed WS2 without leaking.
 
 ## Ground truth about the files (verified in the repo, not guessed)
@@ -122,7 +122,7 @@ Test: the threshold function refuses to accept test-fold probabilities.
 
 ## Background downloads (start Nov 27, while coding other phases)
 Report file names and sizes before using any of them.
-- TCGA-CDR table (recurrence labels): `GET https://api.gdc.cancer.gov/data/1b5f413e-a8d1-4d10-92eb-7c4ae739ed81` (listed on the GDC publication page as `TCGA-CDR-SupplementalTableS1.xlsx`). Save into `data/raw/clinical/`. [Nov 27]
+- [done 2026-11-28] TCGA-CDR table (recurrence labels): `GET https://api.gdc.cancer.gov/data/1b5f413e-a8d1-4d10-92eb-7c4ae739ed81` (listed on the GDC publication page as `TCGA-CDR-SupplementalTableS1.xlsx`). Saved in `data/raw/clinical/` (2.9 MB).
 - Slide embeddings from Google's IDC pathology embeddings (Path Foundation): see Phase 8. [Dec 1]
 - GDC TCGA-BRCA somatic mutations (open-access): a modality for WS1, driver evidence for WS4, and the BRCA1/BRCA2-mutant group for PARP1. If not reachable in time, use the Basal group as the stated fallback and say so on the slide. [Nov 30]
 - DepMap: CRISPR gene effect and model annotations. [Dec 2]
@@ -153,8 +153,8 @@ Test: radiology-feature IDs are a subset of the cohort used for that comparison;
 ## Phase 8b: Workstream 2, spread and recurrence (Dec 2) [MUST for node status; SHOULD for recurrence]
 8b.1 Node status from `ajcc_nodes_pathologic_pn`: N0 group (N0, N0 (i-), N0 (i+), N0 (mol+)) vs N+ (N1*, N2*, N3*); drop NX. Write the mapping in `docs/` before running. Inputs: omics, image, age. Banned: stage, pT, pN, pM.
 8b.2 Distant metastasis from `ajcc_metastasis_pathologic_pm`: M1 vs M0; drop MX. Report with an interval as pilot; if fewer than about 10 positives remain in the cohort, mark design.
-8b.3 Recurrence: print the sheet names and column names of the TCGA-CDR table, then the BRCA row count and the number of PFI events and the follow-up time. Check which endpoint columns are PFI and DFI before building labels.
-8b.4 Baseline Cox (lifelines or scikit-survival) on age and stage. Then add WS1 out-of-fold outputs and a few omics or image summaries, at most about 10 candidate features. Report C-index with a bootstrap CI and time-dependent AUC at 3 and 5 years if events allow. State censoring and flag a low event count.
+8b.3 [done 2026-11-28] Recurrence labels. `src/cdr.py` reads sheet `TCGA-CDR` (pan-cancer, 11,160 rows), keeps `type == "BRCA"` (1,097 rows; `bcr_patient_barcode` unique, 12 characters), joins to the cohort by ID (all 671 present) and saves `data/interim/recurrence.csv` (`PFI`, `PFI.time`, `DFI`, `DFI.time`; times in days). Two censored patients dropped: TCGA-OL-A66H (no time) and TCGA-PL-A8LV (time 0). Final: PFI 669 patients / 91 events (primary; recommended by the CDR notes sheet); DFI 583 / 54 (secondary, low-events flag; BRCA DFI comes from `margin_status` only). Median recorded PFI time 776 days, 75th percentile 1,608. Details in `docs/data_notes.md`.
+8b.4 Baseline Cox (lifelines or scikit-survival) on age and stage. Then add WS1 out-of-fold outputs and a few omics or image summaries, at most about 10 candidate features (91 PFI events supports roughly 9 at 10 events per variable). Report C-index with a bootstrap CI and time-dependent AUC at 3 years (1,095 days); report 5 years (1,826 days) only if enough patients remain at risk (print the count first). State censoring and flag a low event count. The outer folds are stratified on PAM50, not on PFI events: print events per outer test fold before fitting. Call the endpoint "progression-free interval (PFI)" on slides, not "recurrence".
 8b.5 Treatment fields are never inputs.
 Test: survival labels are aligned to patient IDs; no stage or TNM column is in the node head's X.
 

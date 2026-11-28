@@ -24,7 +24,7 @@ Last updated 2026-11-28. Evidence label for every model result in this project: 
 | ER, PR, HER2 | omics, image, mutations | the other receptors, PAM50 labels |
 | Histology | omics, image, mutations | none beyond the label itself |
 | Node, metastasis | omics, image, age | stage, pT, pN, pM |
-| Recurrence | age, stage, a few omics summaries, WS1 out-of-fold outputs | treatment fields |
+| Recurrence (PFI, DFI) | age, stage, a few omics summaries, WS1 out-of-fold outputs | treatment fields; every TCGA-CDR field used to derive the endpoints (`new_tumor_event_*`, `death_days_to`, `last_contact_days_to`, `vital_status`, `tumor_status`, `cause_of_death`, `treatment_outcome_first_course`, `margin_status`, `residual_tumor`, OS/DSS/DFI/PFI and their `.time` columns) |
 `load_xy` builds X from omics files only, so cohort columns cannot enter X by accident; `tests/test_data.py` checks this.
 
 ## Splits
