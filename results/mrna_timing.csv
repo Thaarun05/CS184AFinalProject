@@ -1,0 +1,2 @@
+fold,n_train,n_features,C,l1_ratio,max_iter,seed,seconds,n_iter,converged,n_genes
+0,536,18206,0.1,0.5,1000,42,193.7843802496791,1000,False,1724

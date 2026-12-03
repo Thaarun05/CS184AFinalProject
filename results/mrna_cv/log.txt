@@ -1,0 +1,106 @@
+=== outer fold 0: 536 train, 135 test ===
+Fitting 3 folds for each of 6 candidates, totalling 18 fits
+fold 0 done in 197 s: {'fold': np.int64(0), 'C': 1.0, 'l1_ratio': 0.2, 'inner_macro_f1': np.float64(0.7552900518130267), 'refit_n_iter': 2896, 'refit_converged': True, 'n_genes': 1282, 'seconds': 197.13398816622794, 'max_iter': 5000, 'k': 2000, 'seed': 42}
+=== outer fold 1: 537 train, 134 test ===
+Fitting 3 folds for each of 6 candidates, totalling 18 fits
+fold 1 done in 174 s: {'fold': np.int64(1), 'C': 0.1, 'l1_ratio': 0.2, 'inner_macro_f1': np.float64(0.7727682560259371), 'refit_n_iter': 2661, 'refit_converged': True, 'n_genes': 637, 'seconds': 173.59672020934522, 'max_iter': 5000, 'k': 2000, 'seed': 42}
+=== outer fold 2: 537 train, 134 test ===
+Fitting 3 folds for each of 6 candidates, totalling 18 fits
+fold 2 done in 200 s: {'fold': np.int64(2), 'C': 1.0, 'l1_ratio': 0.2, 'inner_macro_f1': np.float64(0.8098048724884052), 'refit_n_iter': 3077, 'refit_converged': True, 'n_genes': 1197, 'seconds': 200.42489758273587, 'max_iter': 5000, 'k': 2000, 'seed': 42}
+=== outer fold 3: 537 train, 134 test ===
+Fitting 3 folds for each of 6 candidates, totalling 18 fits
+fold 3 done in 182 s: {'fold': np.int64(3), 'C': 1.0, 'l1_ratio': 0.2, 'inner_macro_f1': np.float64(0.7911480388904865), 'refit_n_iter': 3015, 'refit_converged': True, 'n_genes': 1249, 'seconds': 181.70184895768762, 'max_iter': 5000, 'k': 2000, 'seed': 42}
+=== outer fold 4: 537 train, 134 test ===
+Fitting 3 folds for each of 6 candidates, totalling 18 fits
+fold 4 done in 195 s: {'fold': np.int64(4), 'C': 0.1, 'l1_ratio': 0.2, 'inner_macro_f1': np.float64(0.8094610090692932), 'refit_n_iter': 2676, 'refit_converged': True, 'n_genes': 635, 'seconds': 194.7614777921699, 'max_iter': 5000, 'k': 2000, 'seed': 42}
+ALL DONE
+[CV] END .................model__C=0.01, model__l1_ratio=0.8; total time=  11.0s
+[CV] END ..................model__C=0.1, model__l1_ratio=0.8; total time=  35.4s
+[CV] END ..................model__C=1.0, model__l1_ratio=0.8; total time= 1.1min
+[CV] END ..................model__C=0.1, model__l1_ratio=0.2; total time=  47.5s
+[CV] END ..................model__C=1.0, model__l1_ratio=0.8; total time= 1.1min
+[CV] END .................model__C=0.01, model__l1_ratio=0.2; total time=   9.8s
+[CV] END ..................model__C=0.1, model__l1_ratio=0.2; total time=  41.6s
+[CV] END ..................model__C=1.0, model__l1_ratio=0.8; total time= 1.1min
+[CV] END .................model__C=0.01, model__l1_ratio=0.2; total time=  10.6s
+[CV] END ..................model__C=0.1, model__l1_ratio=0.8; total time=  29.7s
+[CV] END ..................model__C=1.0, model__l1_ratio=0.2; total time=  55.5s
+[CV] END ..................model__C=0.1, model__l1_ratio=0.2; total time= 1.0min
+[CV] END ..................model__C=0.1, model__l1_ratio=0.2; total time=  39.1s
+[CV] END ..................model__C=1.0, model__l1_ratio=0.2; total time=  57.4s
+[CV] END .................model__C=0.01, model__l1_ratio=0.8; total time=  11.7s
+[CV] END ..................model__C=0.1, model__l1_ratio=0.8; total time=  35.4s
+[CV] END ..................model__C=1.0, model__l1_ratio=0.8; total time= 1.0min
+[CV] END ..................model__C=0.1, model__l1_ratio=0.2; total time=  55.5s
+[CV] END .................model__C=0.01, model__l1_ratio=0.2; total time=  10.2s
+[CV] END ..................model__C=0.1, model__l1_ratio=0.2; total time=  43.3s
+[CV] END .................model__C=0.01, model__l1_ratio=0.8; total time=  10.6s
+[CV] END ..................model__C=0.1, model__l1_ratio=0.2; total time=  55.1s
+[CV] END .................model__C=0.01, model__l1_ratio=0.2; total time=  10.1s
+[CV] END ..................model__C=0.1, model__l1_ratio=0.8; total time=  32.9s
+[CV] END ..................model__C=1.0, model__l1_ratio=0.8; total time= 1.1min
+[CV] END .................model__C=0.01, model__l1_ratio=0.8; total time=  12.6s
+[CV] END ..................model__C=1.0, model__l1_ratio=0.2; total time= 1.0min
+[CV] END .................model__C=0.01, model__l1_ratio=0.8; total time=  11.2s
+[CV] END ..................model__C=0.1, model__l1_ratio=0.8; total time=  30.0s
+[CV] END ..................model__C=1.0, model__l1_ratio=0.2; total time=  59.9s
+[CV] END ..................model__C=0.1, model__l1_ratio=0.2; total time=  49.3s
+[CV] END .................model__C=0.01, model__l1_ratio=0.2; total time=  11.7s
+[CV] END ..................model__C=0.1, model__l1_ratio=0.8; total time=  24.7s
+[CV] END ..................model__C=1.0, model__l1_ratio=0.2; total time= 1.0min
+[CV] END .................model__C=0.01, model__l1_ratio=0.8; total time=   9.9s
+[CV] END ..................model__C=0.1, model__l1_ratio=0.2; total time=  48.2s
+[CV] END .................model__C=0.01, model__l1_ratio=0.8; total time=  11.0s
+[CV] END ..................model__C=0.1, model__l1_ratio=0.2; total time=  44.7s
+[CV] END .................model__C=0.01, model__l1_ratio=0.2; total time=  10.4s
+[CV] END ..................model__C=0.1, model__l1_ratio=0.8; total time=  34.7s
+[CV] END ..................model__C=1.0, model__l1_ratio=0.8; total time= 1.1min
+[CV] END .................model__C=0.01, model__l1_ratio=0.8; total time=  11.8s
+[CV] END ..................model__C=1.0, model__l1_ratio=0.2; total time= 1.1min
+[CV] END .................model__C=0.01, model__l1_ratio=0.2; total time=  12.6s
+[CV] END ..................model__C=1.0, model__l1_ratio=0.2; total time= 1.0min
+[CV] END .................model__C=0.01, model__l1_ratio=0.8; total time=  11.3s
+[CV] END ..................model__C=1.0, model__l1_ratio=0.2; total time=  59.8s
+[CV] END .................model__C=0.01, model__l1_ratio=0.2; total time=  13.6s
+[CV] END ..................model__C=1.0, model__l1_ratio=0.2; total time= 1.0min
+[CV] END .................model__C=0.01, model__l1_ratio=0.8; total time=  10.8s
+[CV] END ..................model__C=0.1, model__l1_ratio=0.8; total time=  38.9s
+[CV] END ..................model__C=1.0, model__l1_ratio=0.8; total time= 1.2min
+[CV] END .................model__C=0.01, model__l1_ratio=0.8; total time=  10.2s
+[CV] END ..................model__C=0.1, model__l1_ratio=0.8; total time=  30.4s
+[CV] END ..................model__C=1.0, model__l1_ratio=0.8; total time=  56.9s
+[CV] END .................model__C=0.01, model__l1_ratio=0.2; total time=  12.1s
+[CV] END ..................model__C=1.0, model__l1_ratio=0.2; total time= 1.1min
+[CV] END .................model__C=0.01, model__l1_ratio=0.2; total time=  11.5s
+[CV] END ..................model__C=1.0, model__l1_ratio=0.2; total time= 1.1min
+[CV] END .................model__C=0.01, model__l1_ratio=0.2; total time=  12.1s
+[CV] END ..................model__C=0.1, model__l1_ratio=0.8; total time=  35.9s
+[CV] END .................model__C=0.01, model__l1_ratio=0.2; total time=  12.2s
+[CV] END ..................model__C=1.0, model__l1_ratio=0.2; total time= 1.1min
+[CV] END ..................model__C=0.1, model__l1_ratio=0.2; total time=  43.2s
+[CV] END ..................model__C=1.0, model__l1_ratio=0.8; total time= 1.0min
+[CV] END .................model__C=0.01, model__l1_ratio=0.8; total time=  11.9s
+[CV] END ..................model__C=0.1, model__l1_ratio=0.8; total time=  28.8s
+[CV] END ..................model__C=1.0, model__l1_ratio=0.8; total time= 1.3min
+[CV] END .................model__C=0.01, model__l1_ratio=0.2; total time=  11.4s
+[CV] END ..................model__C=0.1, model__l1_ratio=0.8; total time=  38.5s
+[CV] END .................model__C=0.01, model__l1_ratio=0.2; total time=  12.0s
+[CV] END ..................model__C=0.1, model__l1_ratio=0.8; total time=  29.0s
+[CV] END ..................model__C=1.0, model__l1_ratio=0.2; total time= 1.2min
+[CV] END ..................model__C=0.1, model__l1_ratio=0.2; total time=  55.4s
+[CV] END .................model__C=0.01, model__l1_ratio=0.2; total time=  10.3s
+[CV] END ..................model__C=0.1, model__l1_ratio=0.8; total time=  31.2s
+[CV] END ..................model__C=1.0, model__l1_ratio=0.8; total time=  55.3s
+[CV] END ..................model__C=0.1, model__l1_ratio=0.2; total time=  57.2s
+[CV] END ..................model__C=1.0, model__l1_ratio=0.8; total time= 1.2min
+[CV] END ..................model__C=0.1, model__l1_ratio=0.2; total time=  46.2s
+[CV] END ..................model__C=1.0, model__l1_ratio=0.8; total time= 1.2min
+[CV] END ..................model__C=0.1, model__l1_ratio=0.2; total time=  44.7s
+[CV] END ..................model__C=1.0, model__l1_ratio=0.8; total time=  58.0s
+[CV] END .................model__C=0.01, model__l1_ratio=0.8; total time=  11.6s
+[CV] END ..................model__C=1.0, model__l1_ratio=0.2; total time= 1.0min
+[CV] END .................model__C=0.01, model__l1_ratio=0.8; total time=  10.7s
+[CV] END ..................model__C=1.0, model__l1_ratio=0.2; total time= 1.0min
+[CV] END .................model__C=0.01, model__l1_ratio=0.8; total time=  10.7s
+[CV] END ..................model__C=0.1, model__l1_ratio=0.8; total time=  39.4s
+[CV] END ..................model__C=1.0, model__l1_ratio=0.8; total time= 1.3min

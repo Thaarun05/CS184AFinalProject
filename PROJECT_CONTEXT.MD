@@ -50,6 +50,7 @@ Wide omics matrices stay in pandas (MySQL InnoDB allows at most 1,017 columns pe
 - Password only via the `MYSQL_PWD` environment variable, never in code.
 - Compute: Google Cloud $300 credit (upgrade to paid for GPU, budget alert at $50), AWS about $117 credit, Databricks Free Edition (CPU only), about 600 GB local disk. Slides: run extraction on a cloud GPU, delete slides after saving features.
 - Tools: Cursor and Codex allowances ran out for the month (2026-11-28); coding continues in Claude Code (Max plan), which reads `CLAUDE.md`. Tutor mode still applies (AGENTS.md).
+- Software: Python 3.14 in `.venv`; scikit-learn 1.9.1 (the `penalty` argument of `LogisticRegression` is deprecated; use `l1_ratio`), pandas 3.1.1, matplotlib 3.11.2. 10 CPU cores, 16 GB RAM; long runs use `caffeinate -i` and `n_jobs=8`.
 - Venues: AACR late-breaking due 2027-01-06 (eligibility unchecked); EACR 2027 abstracts due 2027-03-02; ML4H 2026 deadline passed, watch the 2027 call.
 
 ## Rules that hold everywhere
@@ -69,11 +70,20 @@ Wide omics matrices stay in pandas (MySQL InnoDB allows at most 1,017 columns pe
 - 2026-11-27: Phase 3 complete. Original MLOmics matrices (671 patients; mRNA 18,206, miRNA 345, Methy 19,049, CNV 19,533 features, zero missing) saved as parquet in `data/processed/`; labels from `BRCA_label_num.csv` attached by position and verified against ER/HER2; `cohort.csv` and `load_xy()` in `src/data.py` with a passing test. Scope widened to Workstreams 1, 2 and 4; presentation date Dec 8.
 - 2026-11-28: Phase 4 complete. `src/splits.py` (`outer_folds`: 5-fold, stratified on PAM50, seed 42, returns patient IDs) with `tests/test_splits.py` passing; fold assignments saved in `results/folds.csv` (671 unique patients, 134 to 135 per fold; Normal has 6 to 7 per test fold); `results/leakage_audit.md` written (allowed and banned inputs per head, nested-CV rules, inner folds 3-fold); `CLAUDE.md` added so Claude Code loads AGENTS.md, this file and PLAN.md.
 - 2026-11-28: 8b.3 done. `src/cdr.py` builds `data/interim/recurrence.csv` from the TCGA-CDR sheet (669 of 671 cohort patients; dropped TCGA-OL-A66H for a missing time and TCGA-PL-A8LV for a time of 0, both censored). PFI is primary (91 events; the CDR notes recommend PFI); DFI is secondary (583 patients, 54 events; BRCA DFI derived from margin_status only). Times are in days; follow-up is short (median recorded PFI time 776 days), so 5-year AUC is doubtful. Details in `docs/data_notes.md`.
+- 2026-11-29: Phase 5.1 done. `src/modality_models.py` scores a majority baseline on the saved outer folds (macro-F1 0.1379; predicts LumA for everyone) and writes the `majority` row of `results/modality_scores.csv`. First timed mRNA elastic-net fit (all 18,206 genes, 1,000 epochs): about 194 s, not converged (`results/mrna_timing.csv`).
+- 2026-12-01: Phase 5.2 and 5.3 done for mRNA. Gene variances are all near 1 after z-scoring, so the screen is an ANOVA `SelectKBest(k=2000)` inside the Pipeline instead of a variance screen (recorded in `results/leakage_audit.md`). A loss plot (`src/plot_convergence.py`) showed 1,000 epochs was too few, so `max_iter=5000`. `src/nested_mrna.py` (written by Claude Code at the student's request, commented line by line) ran 95 fits in about 16 minutes: macro-F1 0.819 (95% CI 0.770 to 0.860), accuracy 0.863, Normal recall 0.58 the weakest, LumA/LumB confusion 62 of the 92 errors. Outputs: `results/modality_scores.csv`, `results/mrna_cv/`. Pilot; partly circular because PAM50 is defined from mRNA. Details in PLAN.md Phase 5 status.
+- 2026-12-01: Lesson: a stray OpenCode helper using about 700% CPU made one timing 14 times slower (344 s vs 24 s). It was stopped. Check Activity Monitor before timing runs, plug in, and use `caffeinate -i` for long runs.
+- 2026-12-03: PLAN.md, this file, `results/leakage_audit.md` and `docs/data_notes.md` updated. Nothing from this work is committed yet.
 
 ## Next steps
-1. `docs/target_registry.md` is written (2026-11-28); print cohort counts for each non-PAM50 target before modeling it. Optional cleanups in `src/cdr.py`: turn the ID checks into asserts, add a DFI assert (583 / 54), add `index_col=0`.
-2. Phase 5: majority baseline, time one RNA elastic-net fit, PAM50 nested CV using `results/folds.csv`, one label-shuffle check, then `run_target` for the other Y values.
-3. Inspect the IDC embedding folders (PLAN.md Phase 8) before relying on them.
+Behind the day plan (Phase 5 was due Nov 29; presentation Dec 8). Suggested order:
+1. Housekeeping: delete the stray root file `results.modality_scores.csv, index=False`; commit the new scripts, `results/` files and docs (nothing under `data/`).
+2. Phase 5.4: one label-shuffle check on the mRNA pipeline (shuffle only `y`, seed 42; expect macro-F1 near the 0.14 baseline; do not retune).
+3. Phase 5.5: generalise `src/nested_mrna.py` to take a modality name and run miRNA, methylation and CNV. Fix the settings before running. miRNA has only 345 features, so use `k = min(2000, number of features)` and record it in the audit. Optionally start `run_target` (5.8) at the same time.
+4. Phase 6 fusion and Phase 7 calibration. Calibration needs inner out-of-fold probabilities, which were not saved; they need a small rerun.
+5. Phase 8b node status (print cohort counts first); then Phase 9: write `results/rediscovery_rule.md` before any ranking code, and download DepMap, Open Targets, ChEMBL and GDC mutations. Any signal without a file on disk is labeled design.
+6. If time runs short, cut in PLAN's order: imaging, radiology and recurrence become design slides; ablations next. Never cut the leakage audit, the RNA-only line or the masked rediscovery.
+7. Still open: `docs/target_registry.md` counts for each non-PAM50 target; optional `src/cdr.py` cleanups (ID checks as asserts, a DFI assert for 583 / 54, `index_col=0`); inspect the IDC embedding folders (PLAN.md Phase 8) before relying on them; optional check of whether the PAM50 genes are among the mRNA columns.
 
 ## Longer docs (private Claude Docs, for reference only)
 - Proposal (class template): https://claude.ai/artifact/MrBBmWLuxyGP9e721pGWk6

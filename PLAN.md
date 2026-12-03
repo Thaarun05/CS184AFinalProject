@@ -7,6 +7,7 @@ Read AGENTS.md and PROJECT_CONTEXT.md first. Tutor mode: explain, review, give s
 
 ## Timing
 Status as of 2026-11-27: Phases 1 to 3 are done. The presentation is 2026-12-08. Target: everything finished by Dec 2 to Dec 4, with Dec 5 to 7 as buffer and rehearsal.
+Status as of 2026-12-03: Phases 1 to 4 are done; Phase 5 is done for mRNA only (5.1 to 5.3, 5.7); 5.4, 5.5, 5.6 and 5.8 are not done, so Phases 6 to 10 have not started. The project is behind the day plan below (Phase 5 was due Nov 29). Next steps and the suggested cuts are in PROJECT_CONTEXT.MD.
 Tags: MUST / SHOULD / STRETCH. Cut order if behind: STRETCH, then radiology (Phase 8c, audit only), then ablations, then Workstream 2 recurrence, then slide imaging. Never cut: the leakage audit, the RNA-only line, the masked rediscovery.
 
 ## Scope update (2026-11-27)
@@ -95,17 +96,26 @@ Files: `results/leakage_audit.md`, `src/splits.py`, `tests/test_splits.py`.
 Test: train and test IDs are disjoint and cover the full index for every fold; a toy case with a repeated ID is rejected.
 Status 2026-11-28: done. `outer_folds(y, n_splits=5, seed=42)` in `src/splits.py` returns patient IDs per fold and asserts the index is unique; `results/folds.csv` holds the fold assignment for all 671 patients and every target reuses it; `results/leakage_audit.md` is written; `tests/test_splits.py` passes. Test-fold class counts (LumA, Her2, LumB, Normal, Basal) are about 70/8-9/26-27/6-7/22-23. Two small gaps, optional: a toy test that a repeated ID is rejected (currently only an assert inside `outer_folds`), and printing inner-fold class counts to confirm the 3-fold choice (so far justified by arithmetic only).
 
-## Phase 5: Per-modality models (Nov 27-29) [MUST for RNA elastic-net; SHOULD for others]
-Files: `src/modality_models.py`, `results/modality_scores.csv` (macro-F1, bootstrap low and high, per-class recall, seed).
-5.1 Majority baseline. Any "handful of features" baseline uses a gene list written down before any score, never genes chosen by looking at the labels.
-5.2 RNA elastic-net logistic regression as a Pipeline (impute, scale, model), `solver="saga"`, explicit `max_iter`, tiny inner grid over C and l1_ratio. Time one fit first. If it is too slow, add a variance screen inside the Pipeline, fit on training rows only.
-5.3 Report OOF macro-F1 with a bootstrap 95% CI, per-class recall, confusion matrix. Bootstrap by resampling the pooled outer-test predictions (do not refit the search). State the limitation: this ignores fold-to-fold variation, so intervals run slightly narrow.
-5.4 One label-shuffle check: shuffle only y, one seed, the small RNA pipeline, write the score to `results/`, do not retune afterwards.
+## Phase 5: Per-modality models (Nov 27-29) [MUST for RNA elastic-net; SHOULD for others] [partly done: mRNA]
+Files: `src/modality_models.py` (majority baseline and one timed fit), `src/nested_mrna.py` (nested CV for mRNA), `src/plot_convergence.py`, `results/modality_scores.csv` (macro-F1, bootstrap low and high, per-class recall, seed), `results/mrna_cv/`, `results/mrna_timing*.csv`, `results/mrna_convergence.*`.
+5.1 [done 2026-11-29] Majority baseline. Any "handful of features" baseline uses a gene list written down before any score, never genes chosen by looking at the labels.
+5.2 [done 2026-12-01 for mRNA; the screen changed, see the status below] RNA elastic-net logistic regression as a Pipeline (impute, scale, model), `solver="saga"`, explicit `max_iter`, tiny inner grid over C and l1_ratio. Time one fit first. If it is too slow, add a variance screen inside the Pipeline, fit on training rows only.
+5.3 [done 2026-12-01 for mRNA] Report OOF macro-F1 with a bootstrap 95% CI, per-class recall, confusion matrix. Bootstrap by resampling the pooled outer-test predictions (do not refit the search). State the limitation: this ignores fold-to-fold variation, so intervals run slightly narrow.
+5.4 [not done yet] One label-shuffle check: shuffle only y, one seed, the small RNA pipeline, write the score to `results/`, do not retune afterwards.
 5.5 SHOULD: the same protocol for miRNA, methylation, CNV (Original). Do not drop any modality from the table after seeing scores.
 5.6 SHOULD: XGBoost on RNA only. Early stopping watches an inner validation fold, never the outer test fold.
 5.7 The RNA-only result is always its own line, with the sentence that PAM50 is defined from RNA, so this comparison is partly circular.
 5.8 Write `run_target(X, y)` once, then run every Y in the registry through it with the same outer folds. Each Y uses only its allowed inputs and only patients with a usable label (for example drop NX and MX). Save one results table with a row per target and modality.
 Test: on a toy train and test frame, imputed values and scaler mean match the training rows only.
+Status 2026-12-03 (mRNA only; every number below is pilot and comes from files in `results/`):
+- 5.1 done. Majority baseline: macro-F1 0.1379, LumA recall 1 and all other recalls 0 (row `majority` in `modality_scores.csv`).
+- 5.2 done, with changes from the plan. One fit on all 18,206 genes (C 0.1, l1_ratio 0.5, 1,000 epochs) took about 194 s and did not converge (`mrna_timing.csv`). After z-scoring, training-fold gene variances are all near 1 (middle half 0.97 to 1.01), so a variance screen cannot separate genes; the screen is `SelectKBest(f_classif, k=2000)` inside the Pipeline instead (fixed before any outer score, recorded in the audit). The `k=2000` fit at 1,000 epochs still did not converge, and the loss plot (`mrna_convergence.png`) was still falling, so `max_iter=5000`. The first row of `mrna_timing_2.csv` (344 s) is contaminated by a runaway background process; the rerun took 24 s. Pipeline: impute, scale, screen, model. Grid: C in {0.01, 0.1, 1.0} x l1_ratio in {0.2, 0.8}; inner 3-fold, seed 42; scoring macro-F1. scikit-learn 1.9.1 deprecates `penalty`, so elastic net is set with `l1_ratio` strictly between 0 and 1.
+- 5.3 done. `src/nested_mrna.py` ran 5 outer folds x (6 settings x 3 inner fits + 1 refit) = 95 fits in about 16 minutes. Pooled out-of-fold macro-F1 0.819 (bootstrap 95% CI 0.770 to 0.860, 2,000 resamples, seed 42), accuracy 0.863. Recall: Basal 0.97, LumA 0.91, Her2 0.81 (CI 0.68 to 0.92), LumB 0.73, Normal 0.58 (CI 0.39 to 0.76). LumA and LumB confusion makes up 62 of the 92 errors. Per outer test fold macro-F1 ranges from 0.72 to 0.90. Chosen settings differ by fold (l1_ratio 0.2 in all five; C 1.0 in folds 0, 2, 3 and 0.1 in folds 1, 4); all five final fits converged (2,661 to 3,077 epochs). Convergence of the inner fits was not checked.
+- 5.7: the mRNA result is the RNA-only line. PAM50 is defined from mRNA expression, so it is partly circular; it is not leakage. Whether the PAM50 genes are among the 18,206 columns has not been printed.
+- Limits: the best l1_ratio and (in 3 of 5 folds) the best C sit at a grid edge; the grid was not changed after seeing outer scores. The bootstrap interval ignores fold-to-fold variation.
+- Not saved: inner out-of-fold probabilities (needed for Phase 7; a small rerun is required). Saved: out-of-fold probabilities per patient, per-fold chosen settings, the inner tuning log, nonzero weights and the confusion matrix, all in `results/mrna_cv/`.
+- To do: 5.4 label shuffle; 5.5 other modalities (generalise `nested_mrna.py`, which is hard-coded to mRNA and `k=2000`; miRNA has only 345 features, so `k` must be at most 345 or `SelectKBest` errors); 5.6 XGBoost; 5.8 `run_target`.
+- `src/nested_mrna.py` was written by Claude Code at the student's explicit request (an exception to tutor mode) and commented line by line; the student should be able to explain it.
 
 ## Phase 6: Fusion (Nov 30) [MUST if two or more modalities finished; otherwise design]
 Files: `src/stack.py`, `results/fusion_scores.csv`.
@@ -115,9 +125,9 @@ Test: stacker training IDs and outer-test IDs have an empty intersection.
 
 ## Phase 7: Calibration and abstention (Nov 30 - Dec 2) [MUST on the RNA OOF]
 Files: `src/calibrate.py`, `results/calibration.csv`, `results/risk_coverage.csv`.
-7.1 Fit one temperature per outer fold on inner out-of-fold probabilities from the outer-training patients. Report ECE before and after and a reliability plot.
+7.1 Fit one temperature per outer fold on inner out-of-fold probabilities from the outer-training patients. Report ECE before and after and a reliability plot. Note 2026-12-03: `src/nested_mrna.py` did not save inner out-of-fold probabilities, so this needs a rerun of the inner fits at each fold's chosen setting (`results/mrna_cv/inner_search.csv` has scores only).
 7.2 Choose the abstain threshold on inner out-of-fold probabilities only, never on predictions for rows the model was fit on, and never on the test fold. Report accuracy and macro-F1 at 90% and 80% coverage, with the classes still predicted (Her2 and Normal can vanish).
-7.3 SHOULD: coefficient stability (selection frequency across outer folds) for the RNA elastic-net. Name this model before looking at scores. It feeds Workstream 4's attribution signal; if skipped, attribution is design.
+7.3 SHOULD: coefficient stability (selection frequency across outer folds) for the RNA elastic-net. Name this model before looking at scores (named in the audit on 2026-12-01: mRNA, `k=2000` ANOVA screen, elastic net; the nonzero weights of each outer fold's final fit are in `results/mrna_cv/coefficients.csv`). It feeds Workstream 4's attribution signal; if skipped, attribution is design.
 Test: the threshold function refuses to accept test-fold probabilities.
 
 ## Background downloads (start Nov 27, while coding other phases)
