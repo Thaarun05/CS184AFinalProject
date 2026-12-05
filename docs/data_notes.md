@@ -36,3 +36,18 @@
 - Training objective at `k=2000`, fold 0 (`results/mrna_convergence.csv`): 22.75 after 50 epochs, 19.57 after 500, 19.15 after 1,000, still falling slowly; nonzero genes 1,045, 380, 323. This is why `max_iter` was raised to 5,000.
 - The nested CV final fits converged in 2,661 to 3,077 epochs with 635 to 1,282 nonzero genes per outer fold (`results/mrna_cv/fold_params.csv`).
 - Stray file: `results.modality_scores.csv, index=False` in the repo root (from a misplaced quote in a `to_csv` call) is not a result and should be deleted.
+
+## Phase 9 downloads (2026-12-05)
+All files are read-only (`chmod -R a-w`). Sizes from `du -sh` and `ls -l`; parquet counts from `ls`.
+- Open Targets, release folder `26.09`, in `data/raw/opentargets/26.09/` (33 MB total):
+  - `target`: 3 parquet files, 22 MB
+  - `target_tractability`: 2 parquet files, 128 KB
+  - `target_safety_event`: 1 parquet file, 120 KB
+  - `disease`: 1 parquet file, 7.0 MB
+  - `evidence_cancer_gene_census`: 1 parquet file, 4.4 MB
+  - `evidence_intogen`: 1 parquet file, 228 KB
+- DepMap, in `data/raw/depmap/` (481 MB on disk by `du -sh`, 2026-12-05). The release is given as 26Q3 by the person who downloaded it; the release name is not in any file name or folder name, so it is not verified from the files:
+  - `CRISPRGeneEffect.csv`: 497,139,964 bytes (474 MB), 1,362 lines (1 header + 1,361 models). Downloaded 2026-12-05 by the student from the DepMap portal Downloads page in the browser, because the catalogue API (`https://depmap.org/portal/api/download/files`) sat behind a Cloudflare verification page and returned HTML; no md5 was available, so the file is unchecked against a checksum. Made read-only.
+  - `Model.csv`: 789,805 bytes (771 KB).
+- An earlier download, `ScreenGeneEffect.csv` (585,412,165 bytes), was a screen-level file: its 1,611 row-index values looked like `SC-002730.CD02`, none started with `ACH-`, and 0 of the 123 Breast models in `Model.csv` appeared in it. It is no longer in `data/raw/depmap/` (absent as of 2026-12-05) and was never used.
+- `CRISPRGeneEffect.csv` structure (`scripts/check_crispr.py`; no gene-effect value was printed): shape 1,361 models x 18,434 genes; headers look like `A1BG (1)` (symbol, space, gene ID in parentheses), first `A1BG (1)`, last `ZNG1B (150472)`; row index unique and 100% of values start with `ACH-`. 67 of the 123 Breast models in `Model.csv` are in the index: Invasive Breast Carcinoma 28, Breast Invasive Ductal Carcinoma 26, Breast Invasive Lobular Carcinoma 6, Breast Invasive Carcinoma NOS 3, Breast Ductal Carcinoma In Situ 2, Breast Invasive Cancer NOS 1, Breast Neoplasm NOS 1 (no Mixed Ductal and Lobular and no immortalized models are in the file). 18,434 distinct symbols after stripping ` (ID)`, none repeated. Exact string match to the 18,206 mRNA columns: 14,966 matched (82.2%), 3,240 not. PARP1, CDK4, CDK6 and ERBB2 are each present in both the mRNA columns and the DepMap symbols (presence check only).
