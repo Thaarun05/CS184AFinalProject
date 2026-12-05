@@ -7,7 +7,8 @@ Read AGENTS.md and PROJECT_CONTEXT.md first. Tutor mode: explain, review, give s
 
 ## Timing
 Status as of 2026-11-27: Phases 1 to 3 are done. The presentation is 2026-12-08. Target: everything finished by Dec 2 to Dec 4, with Dec 5 to 7 as buffer and rehearsal.
-Status as of 2026-12-03: Phases 1 to 4 are done; Phase 5 is done for mRNA only (5.1 to 5.3, 5.7); 5.4, 5.5, 5.6 and 5.8 are not done, so Phases 6 to 10 have not started. The project is behind the day plan below (Phase 5 was due Nov 29). Next steps and the suggested cuts are in PROJECT_CONTEXT.MD.
+Status as of 2026-12-05: Phases 1 to 4 are done; Phase 5 is done for 5.1 to 5.5 and 5.7 (shuffle check and all four modalities; the overnight results are recorded in the leakage audit); 5.6 and 5.8 are not done; the inner out-of-fold probabilities for Phases 6 and 7 are saved. Phases 6 to 10 have not started. The project is behind the day plan below (Phase 5 was due Nov 29). Next steps and the suggested cuts are in PROJECT_CONTEXT.MD.
+Schedule change (2026-12-03): the presentation is 2026-12-07, and programming ends Friday 2026-12-04. Overnight Dec 2-3: shuffle check, inner out-of-fold probabilities for all modalities, miRNA/Methy/CNV nested CV. Thursday Dec 3: node status (8b), fusion (6), calibration (7). Friday Dec 4: target ranking (9), then `src/report.py` and figures (10). The day plan below is kept for history.
 Tags: MUST / SHOULD / STRETCH. Cut order if behind: STRETCH, then radiology (Phase 8c, audit only), then ablations, then Workstream 2 recurrence, then slide imaging. Never cut: the leakage audit, the RNA-only line, the masked rediscovery.
 
 ## Scope update (2026-11-27)
@@ -101,8 +102,8 @@ Files: `src/modality_models.py` (majority baseline and one timed fit), `src/nest
 5.1 [done 2026-11-29] Majority baseline. Any "handful of features" baseline uses a gene list written down before any score, never genes chosen by looking at the labels.
 5.2 [done 2026-12-01 for mRNA; the screen changed, see the status below] RNA elastic-net logistic regression as a Pipeline (impute, scale, model), `solver="saga"`, explicit `max_iter`, tiny inner grid over C and l1_ratio. Time one fit first. If it is too slow, add a variance screen inside the Pipeline, fit on training rows only.
 5.3 [done 2026-12-01 for mRNA] Report OOF macro-F1 with a bootstrap 95% CI, per-class recall, confusion matrix. Bootstrap by resampling the pooled outer-test predictions (do not refit the search). State the limitation: this ignores fold-to-fold variation, so intervals run slightly narrow.
-5.4 [not done yet] One label-shuffle check: shuffle only y, one seed, the small RNA pipeline, write the score to `results/`, do not retune afterwards.
-5.5 SHOULD: the same protocol for miRNA, methylation, CNV (Original). Do not drop any modality from the table after seeing scores.
+5.4 [done 2026-12-03: macro-F1 0.165, CI 0.145 to 0.186, near chance, pilot] One label-shuffle check: shuffle only y, one seed, the small RNA pipeline, write the score to `results/`, do not retune afterwards.
+5.5 [done 2026-12-03: miRNA 0.721, Methy 0.715, CNV 0.528; `src/nested_cv.py`] SHOULD: the same protocol for miRNA, methylation, CNV (Original). Do not drop any modality from the table after seeing scores.
 5.6 SHOULD: XGBoost on RNA only. Early stopping watches an inner validation fold, never the outer test fold.
 5.7 The RNA-only result is always its own line, with the sentence that PAM50 is defined from RNA, so this comparison is partly circular.
 5.8 Write `run_target(X, y)` once, then run every Y in the registry through it with the same outer folds. Each Y uses only its allowed inputs and only patients with a usable label (for example drop NX and MX). Save one results table with a row per target and modality.
@@ -114,7 +115,8 @@ Status 2026-12-03 (mRNA only; every number below is pilot and comes from files i
 - 5.7: the mRNA result is the RNA-only line. PAM50 is defined from mRNA expression, so it is partly circular; it is not leakage. Whether the PAM50 genes are among the 18,206 columns has not been printed.
 - Limits: the best l1_ratio and (in 3 of 5 folds) the best C sit at a grid edge; the grid was not changed after seeing outer scores. The bootstrap interval ignores fold-to-fold variation.
 - Not saved: inner out-of-fold probabilities (needed for Phase 7; a small rerun is required). Saved: out-of-fold probabilities per patient, per-fold chosen settings, the inner tuning log, nonzero weights and the confusion matrix, all in `results/mrna_cv/`.
-- To do: 5.4 label shuffle; 5.5 other modalities (generalise `nested_mrna.py`, which is hard-coded to mRNA and `k=2000`; miRNA has only 345 features, so `k` must be at most 345 or `SelectKBest` errors); 5.6 XGBoost; 5.8 `run_target`.
+- Overnight batch (2026-12-03, all exit 0): 5.4 and 5.5 done, plus inner out-of-fold probabilities for all four modalities (`results/*_cv/inner_oof_proba.csv`). Scores, convergence and caveats are in `results/leakage_audit.md`. CNV is the weakest (Normal recall 0.03; one inner fit and four tuning fits hit `max_iter`).
+- To do: 5.6 XGBoost (cut candidate); 5.8 `run_target`.
 - `src/nested_mrna.py` was written by Claude Code at the student's explicit request (an exception to tutor mode) and commented line by line; the student should be able to explain it.
 
 ## Phase 6: Fusion (Nov 30) [MUST if two or more modalities finished; otherwise design]

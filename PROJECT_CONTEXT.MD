@@ -3,7 +3,7 @@
 Read this first in every new chat. It holds the decisions made so far. Update the "Progress log" at the end of each session.
 
 ## Who and what
-Thaarun, UCI CSE '28, bioinformatics minor. CS 184A (AI in Bio) final project. Presentation is 2026-12-08; the target is to finish by Dec 2 to Dec 4. He will keep working on this research after the course and wants it to be publication-level (AACR, EACR, ML4H) and eventually a full-stack web app.
+Thaarun, UCI CSE '28, bioinformatics minor. CS 184A (AI in Bio) final project. Presentation is 2026-12-07 (moved from Dec 8, noted 2026-12-03); all programming must be finished by Friday 2026-12-04. He will keep working on this research after the course and wants it to be publication-level (AACR, EACR, ML4H) and eventually a full-stack web app.
 
 **He wants to write the code himself and understand every line.** See AGENTS.md for how to behave.
 
@@ -73,17 +73,17 @@ Wide omics matrices stay in pandas (MySQL InnoDB allows at most 1,017 columns pe
 - 2026-11-29: Phase 5.1 done. `src/modality_models.py` scores a majority baseline on the saved outer folds (macro-F1 0.1379; predicts LumA for everyone) and writes the `majority` row of `results/modality_scores.csv`. First timed mRNA elastic-net fit (all 18,206 genes, 1,000 epochs): about 194 s, not converged (`results/mrna_timing.csv`).
 - 2026-12-01: Phase 5.2 and 5.3 done for mRNA. Gene variances are all near 1 after z-scoring, so the screen is an ANOVA `SelectKBest(k=2000)` inside the Pipeline instead of a variance screen (recorded in `results/leakage_audit.md`). A loss plot (`src/plot_convergence.py`) showed 1,000 epochs was too few, so `max_iter=5000`. `src/nested_mrna.py` (written by Claude Code at the student's request, commented line by line) ran 95 fits in about 16 minutes: macro-F1 0.819 (95% CI 0.770 to 0.860), accuracy 0.863, Normal recall 0.58 the weakest, LumA/LumB confusion 62 of the 92 errors. Outputs: `results/modality_scores.csv`, `results/mrna_cv/`. Pilot; partly circular because PAM50 is defined from mRNA. Details in PLAN.md Phase 5 status.
 - 2026-12-01: Lesson: a stray OpenCode helper using about 700% CPU made one timing 14 times slower (344 s vs 24 s). It was stopped. Check Activity Monitor before timing runs, plug in, and use `caffeinate -i` for long runs.
-- 2026-12-03: PLAN.md, this file, `results/leakage_audit.md` and `docs/data_notes.md` updated. Nothing from this work is committed yet.
+- 2026-12-03: PLAN.md, this file, `results/leakage_audit.md` and `docs/data_notes.md` updated; mRNA work committed as `06aa74f`.
+- 2026-12-03 (3 am): overnight batch launched by `scripts/run_overnight.sh` (written by Claude Code at the student's request): shuffle check (5.4), inner out-of-fold probabilities for every modality (for fusion and calibration), and nested CV for miRNA (k=345), Methy and CNV (5.5). New scripts `src/nested_cv.py` (shared helpers), `src/inner_oof.py`, `src/shuffle_check.py`. Settings written in the audit before any score; all steps dry-run first. Logs and exit codes in `results/logs/` (`status.txt`). Results not yet read.
+- 2026-12-05: overnight results read and recorded in the audit (all 8 steps exit 0, finished 03:44 on Dec 3). Shuffle check macro-F1 0.165 (CI 0.145 to 0.186), near chance. miRNA 0.721, Methy 0.715, CNV 0.528 (Normal recall 0.03); mRNA 0.819 is still the best. Inner out-of-fold probabilities saved for all four modalities. Pilot. Fusion will be reported beside every single modality because the best one was not named in advance. Next: Phase 6 fusion.
 
 ## Next steps
-Behind the day plan (Phase 5 was due Nov 29; presentation Dec 8). Suggested order:
-1. Housekeeping: delete the stray root file `results.modality_scores.csv, index=False`; commit the new scripts, `results/` files and docs (nothing under `data/`).
-2. Phase 5.4: one label-shuffle check on the mRNA pipeline (shuffle only `y`, seed 42; expect macro-F1 near the 0.14 baseline; do not retune).
-3. Phase 5.5: generalise `src/nested_mrna.py` to take a modality name and run miRNA, methylation and CNV. Fix the settings before running. miRNA has only 345 features, so use `k = min(2000, number of features)` and record it in the audit. Optionally start `run_target` (5.8) at the same time.
-4. Phase 6 fusion and Phase 7 calibration. Calibration needs inner out-of-fold probabilities, which were not saved; they need a small rerun.
-5. Phase 8b node status (print cohort counts first); then Phase 9: write `results/rediscovery_rule.md` before any ranking code, and download DepMap, Open Targets, ChEMBL and GDC mutations. Any signal without a file on disk is labeled design.
-6. If time runs short, cut in PLAN's order: imaging, radiology and recurrence become design slides; ablations next. Never cut the leakage audit, the RNA-only line or the masked rediscovery.
-7. Still open: `docs/target_registry.md` counts for each non-PAM50 target; optional `src/cdr.py` cleanups (ID checks as asserts, a DFI assert for 583 / 54, `index_col=0`); inspect the IDC embedding folders (PLAN.md Phase 8) before relying on them; optional check of whether the PAM50 genes are among the mRNA columns.
+Presentation 2026-12-07; programming ends Friday 2026-12-04.
+1. [done 2026-12-05] Overnight results checked and recorded in the audit, PLAN and this file. Nothing was retuned.
+2. Thursday Dec 3 daytime: Phase 8b node status (print cohort counts and write the N0/N+ mapping in `docs/` first), Phase 6 fusion (stacker trained on each outer fold's inner out-of-fold probabilities, applied to the outer-test probabilities), Phase 7 calibration and abstention on mRNA.
+3. Friday Dec 4: Phase 9 target ranking (write `results/rediscovery_rule.md` before any ranking code; signals without a file on disk are design), then `src/report.py` and figures from `results/` only. Rest of the schedule to be added.
+4. Cut if short: XGBoost (5.6), ablations, imaging and radiology (design slides), recurrence and distant metastasis (design or interval only). Never cut the leakage audit, the RNA-only line or the masked rediscovery.
+5. Still open: Phase 9 downloads (DepMap, Open Targets, ChEMBL, GDC mutations; report names and sizes first); `docs/target_registry.md` cohort counts; optional `src/cdr.py` cleanups; optional check of whether the PAM50 genes are among the mRNA columns.
 
 ## Longer docs (private Claude Docs, for reference only)
 - Proposal (class template): https://claude.ai/artifact/MrBBmWLuxyGP9e721pGWk6

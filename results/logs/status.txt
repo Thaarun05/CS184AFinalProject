@@ -1,0 +1,17 @@
+2026-12-03 03:06:28 START shuffle_check
+2026-12-03 03:07:08 END   shuffle_check exit=0
+2026-12-03 03:07:08 START inner_oof_mRNA
+2026-12-03 03:09:01 END   inner_oof_mRNA exit=0
+2026-12-03 03:09:01 START nested_miRNA
+2026-12-03 03:10:02 END   nested_miRNA exit=0
+2026-12-03 03:10:02 START inner_oof_miRNA
+2026-12-03 03:10:13 END   inner_oof_miRNA exit=0
+2026-12-03 03:10:13 START nested_Methy
+2026-12-03 03:25:25 END   nested_Methy exit=0
+2026-12-03 03:25:25 START inner_oof_Methy
+2026-12-03 03:27:36 END   inner_oof_Methy exit=0
+2026-12-03 03:27:36 START nested_CNV
+2026-12-03 03:42:26 END   nested_CNV exit=0
+2026-12-03 03:42:26 START inner_oof_CNV
+2026-12-03 03:44:21 END   inner_oof_CNV exit=0
+2026-12-03 03:44:21 ALL STEPS FINISHED

@@ -1,0 +1,6 @@
+,pred_LumA,pred_Her2,pred_LumB,pred_Normal,pred_Basal
+true_LumA,307,0,41,4,1
+true_Her2,4,27,8,1,2
+true_LumB,44,6,80,0,2
+true_Normal,12,2,0,13,4
+true_Basal,2,0,2,2,107
