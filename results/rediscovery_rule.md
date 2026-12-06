@@ -143,3 +143,14 @@ A signal with no file on disk is design and is left out of the rank sum.
 12. DepMap: mean over non-missing lines per gene; at least 30 of the 63 lines must be non-missing, otherwise the gene counts as missing (median rank).
 13. Driver score: print the evidence-score column of `evidence_cancer_gene_census` and `evidence_intogen` first and do not assume names; a gene's driver score = the maximum over both tables and over the 52 approved ids.
 14. Safety count = number of distinct `eventId` values per gene.
+
+## Implementation notes, written 2026-12-06 AFTER the first and only run; these are not decisions
+These record how `src/rank_targets.py` handled points the rule did not cover, and one data gap. None of them was chosen or changed after seeing a rank. No rule, threshold or filter above was changed.
+- Evidence score column: `score` in both `evidence_cancer_gene_census` and `evidence_intogen` (both on a 0.25 to 1 scale). In `evidence_intogen`, `resourceScore` is a p-value-like quantity (min about 6e-71), not used.
+- Symbols with several Open Targets ids: 170 universe genes match more than one `targetId` through `target.approvedSymbol` (mostly pseudogenes and X/Y pseudoautosomal genes). Driver = maximum over the ids; druggability = maximum True-category count over the ids; safety = distinct `eventId` values pooled over the ids. None of PARP1, CDK4, CDK6, ERBB2 is among them.
+- Median rank for missing values: genes with a value are ranked among themselves (1 to n_present, ties averaged); missing genes get the median of those ranks. So signals with missing genes have a shorter rank range (for example DepMap about 1 to 14,698) than signals present for all 18,206 genes, which gives them slightly less weight in the mean.
+- LumA plus LumB attribution tie-break: when the two classes' selection frequencies are equal, the class with the larger mean absolute weight supplies the tie-break value.
+- eventId gap: 2,176 of the 4,387 rows in `target_safety_event` have no `eventId`. Counting distinct `eventId` (item 14) therefore undercounts events: 686 of the 954 genes with safety rows count as 0 events (CDK6 is one; its only row has no `eventId`). The rule was not changed.
+- No rerun; the first run is the only result reported.
+
+Correction 2026-12-06: results/signal_ablation.csv was renamed results/single_signal_ranks.csv. It is single-signal ranks, not an ablation, because a real ablation would remove a signal and recompute the mean rank, which would need a new run. Signals with missing genes rank fewer genes, so the 910 cutoff is scaled to about 804 for druggability (910 x 16,080 / 18,206); all four druggability ranks (15, 286, 586.5, 586.5) still pass. No rerun; the first run is the only result reported.
