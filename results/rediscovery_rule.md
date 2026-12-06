@@ -121,3 +121,25 @@ A signal with no file on disk is design and is left out of the rank sum.
    - `MONDO_0005494` triple-negative breast carcinoma
    - ERBB2's driver evidence under the HER2-positive and subtype ids is expected to be strong by definition, so ERBB2 stays a sanity check only.
 7. "Rest" in the expression contrast = all other patients in the 671 cohort not in the group (one-vs-rest, Welch t-test).
+
+## Resolved open questions, second round, written 2026-12-06 before any ranking code or any DepMap score was inspected
+8. DepMap, one number per gene: the mean gene effect across the 63 kept breast lines. Most negative mean = rank 1 (item 2 stands).
+9. Missing rows for driver evidence and safety: a gene with no row has no known driver evidence, or no known safety event. That is a real value, not missing data, so it is not given the median rank.
+   - Driver evidence: no row = evidence score 0, which ties at the bottom with the other zero-score genes (average rank).
+   - Safety: no row = 0 safety events, which ties at the best end with the other zero-event genes (average rank).
+   - Item 5 and rule 4 (median rank for a gene missing a signal) still apply to a gene that cannot be looked up at all, for example a symbol with no match in the file (the DepMap symbol mapping, and the same for `target.approvedSymbol`).
+
+### Open questions after the second round (not decided)
+**Superseded 2026-12-06: all five are answered by items 10 to 14 below.**
+- Druggability: a gene that is in `target` but has no `target_tractability` rows (the tractability table covers 18,869 of the 78,733 targets). Treat it as zero categories True (the same logic as items 9), or as the median rank?
+- A gene whose symbol has no match in `target.approvedSymbol`: median rank for driver, druggability and safety (item 5), or the "no row = real value" rule of item 9?
+- DepMap mean: if a gene has missing values (NaN) in some of the 63 lines, average over the lines that have a value (and with what minimum count), or give the gene the median rank?
+- Driver evidence score: which column is the evidence score in each of the two evidence tables, and how scores from `evidence_cancer_gene_census` and `evidence_intogen` combine for one gene (the maximum across both tables is assumed by item 6 for the ids but not stated across tables).
+- Safety events: a count of rows in `target_safety_event` per gene, or a count of distinct events (`eventId`)?
+
+## Resolved 2026-12-06, before any ranking code or any DepMap score was inspected
+10. A gene with no row in `target_tractability` has 0 True categories (ties at the bottom, average rank).
+11. A gene with no match in `target.approvedSymbol` is "cannot be looked up": it gets the median rank for the driver, druggability and safety signals. Item 9's "no row = real value" applies only to genes that matched in `target`.
+12. DepMap: mean over non-missing lines per gene; at least 30 of the 63 lines must be non-missing, otherwise the gene counts as missing (median rank).
+13. Driver score: print the evidence-score column of `evidence_cancer_gene_census` and `evidence_intogen` first and do not assume names; a gene's driver score = the maximum over both tables and over the 52 approved ids.
+14. Safety count = number of distinct `eventId` values per gene.
