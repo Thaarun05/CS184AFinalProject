@@ -1,0 +1,5 @@
+gene,group,n_genes,cutoff_rank,value_attribution,rank_attribution,value_contrast,rank_contrast,value_depmap,rank_depmap,value_driver,rank_driver,value_druggability,rank_druggability,value_safety,rank_safety,mean_rank,final_rank,pass,informative,evidence
+PARP1,basal,18206,910,0.0,9326.5,3.0807379593808597,5303.0,-0.22236365614560039,2721.0,0.0,8389.0,9.0,286.0,0.0,7927.5,5658.833333333333,787.0,True,True,pilot
+CDK4,luminal,18206,910,0.0,9909.5,-5.711134229640686,15448.0,-1.0017022570704357,794.0,0.75,333.5,8.0,586.5,0.0,7927.5,5833.166666666667,795.0,True,True,pilot
+CDK6,luminal,18206,910,0.2,1095.0,-12.088219779383158,17907.0,-0.40683661584067315,1832.0,1.0,96.0,8.0,586.5,0.0,7927.5,4907.333333333333,233.0,True,True,pilot
+ERBB2,her2,18206,910,1.0,2.0,8.163760849764683,22.0,-0.6651813710521334,1275.0,1.0,96.0,12.0,15.0,1.0,15901.5,2885.25,3.0,True,False,pilot
