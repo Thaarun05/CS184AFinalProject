@@ -1,0 +1,50 @@
+name,value,source_file,source_field,evidence,display
+n_LumA,353.0,data/processed/cohort.csv,subtype value_counts,pilot,353
+n_Her2,42.0,data/processed/cohort.csv,subtype value_counts,pilot,42
+n_LumB,132.0,data/processed/cohort.csv,subtype value_counts,pilot,132
+n_Normal,31.0,data/processed/cohort.csv,subtype value_counts,pilot,31
+n_Basal,113.0,data/processed/cohort.csv,subtype value_counts,pilot,113
+n_patients,671.0,data/processed/cohort.csv,row count,pilot,671
+macro_f1 | Majority class,0.137890625,results/modality_scores.csv,macro_f1,pilot,0.138
+macro_f1_low | Majority class,,results/modality_scores.csv,macro_f1_low,pilot,
+macro_f1_high | Majority class,,results/modality_scores.csv,macro_f1_high,pilot,
+macro_f1 | Shuffled labels (mRNA),0.16549188689658076,results/shuffle_check.csv,macro_f1,pilot,0.165
+macro_f1_low | Shuffled labels (mRNA),0.14549406606305101,results/shuffle_check.csv,macro_f1_low,pilot,0.145
+macro_f1_high | Shuffled labels (mRNA),0.18612008841225472,results/shuffle_check.csv,macro_f1_high,pilot,0.186
+macro_f1 | CNV,0.5277005704810319,results/modality_scores.csv,macro_f1,pilot,0.528
+macro_f1_low | CNV,0.485829127168376,results/modality_scores.csv,macro_f1_low,pilot,0.486
+macro_f1_high | CNV,0.5704494264577109,results/modality_scores.csv,macro_f1_high,pilot,0.570
+macro_f1 | Methylation,0.7145688754069737,results/modality_scores.csv,macro_f1,pilot,0.715
+macro_f1_low | Methylation,0.6642307012752618,results/modality_scores.csv,macro_f1_low,pilot,0.664
+macro_f1_high | Methylation,0.7594124100564836,results/modality_scores.csv,macro_f1_high,pilot,0.759
+macro_f1 | miRNA,0.7208761941875992,results/modality_scores.csv,macro_f1,pilot,0.721
+macro_f1_low | miRNA,0.6693656347832213,results/modality_scores.csv,macro_f1_low,pilot,0.669
+macro_f1_high | miRNA,0.7684157243470461,results/modality_scores.csv,macro_f1_high,pilot,0.768
+macro_f1 | mRNA (RNA-only line),0.8187435508261978,results/modality_scores.csv,macro_f1,pilot,0.819
+macro_f1_low | mRNA (RNA-only line),0.7697901910005092,results/modality_scores.csv,macro_f1_low,pilot,0.770
+macro_f1_high | mRNA (RNA-only line),0.8595047075100428,results/modality_scores.csv,macro_f1_high,pilot,0.860
+mRNA recall | LumA,0.9065155807365439,results/modality_scores.csv,recall_LumA,pilot,0.907
+mRNA recall_low | LumA,0.8770938272735599,results/modality_scores.csv,recall_LumA_low,pilot,0.877
+mRNA recall_high | LumA,0.9351040420951925,results/modality_scores.csv,recall_LumA_high,pilot,0.935
+mRNA recall | Her2,0.8095238095238095,results/modality_scores.csv,recall_Her2,pilot,0.810
+mRNA recall_low | Her2,0.6808297872340425,results/modality_scores.csv,recall_Her2_low,pilot,0.681
+mRNA recall_high | Her2,0.9210526315789473,results/modality_scores.csv,recall_Her2_high,pilot,0.921
+mRNA recall | LumB,0.7348484848484849,results/modality_scores.csv,recall_LumB,pilot,0.735
+mRNA recall_low | LumB,0.6592550505050505,results/modality_scores.csv,recall_LumB_low,pilot,0.659
+mRNA recall_high | LumB,0.8077,results/modality_scores.csv,recall_LumB_high,pilot,0.808
+mRNA recall | Normal,0.5806451612903226,results/modality_scores.csv,recall_Normal,pilot,0.581
+mRNA recall_low | Normal,0.39285714285714285,results/modality_scores.csv,recall_Normal_low,pilot,0.393
+mRNA recall_high | Normal,0.7619360902255637,results/modality_scores.csv,recall_Normal_high,pilot,0.762
+mRNA recall | Basal,0.9734513274336283,results/modality_scores.csv,recall_Basal,pilot,0.973
+mRNA recall_low | Basal,0.9399913793103448,results/modality_scores.csv,recall_Basal_low,pilot,0.940
+mRNA recall_high | Basal,1.0,results/modality_scores.csv,recall_Basal_high,pilot,1
+mRNA accuracy,0.8628912071535022,results/mrna_cv/confusion_matrix.csv,trace / sum (checked against oof_predictions.csv),pilot,0.863
+mRNA LumA/LumB errors,62.0,results/mrna_cv/confusion_matrix.csv,"true_LumA,pred_LumB + true_LumB,pred_LumA",pilot,62
+mRNA total errors,92.0,results/mrna_cv/confusion_matrix.csv,sum - trace,pilot,92
+shuffle accuracy,0.3740685543964232,results/shuffle_check.csv,accuracy,pilot,0.374
+final_rank | PARP1 (basal),787.0,results/rediscovery_results.csv,final_rank,pilot,787
+final_rank | CDK4 (luminal),795.0,results/rediscovery_results.csv,final_rank,pilot,795
+final_rank | CDK6 (luminal),233.0,results/rediscovery_results.csv,final_rank,pilot,233
+final_rank | ERBB2 (her2),3.0,results/rediscovery_results.csv,final_rank,pilot,3
+rediscovery cutoff rank,910.0,results/rediscovery_results.csv,cutoff_rank,pilot,910
+gene universe size,18206.0,results/rediscovery_results.csv,n_genes,pilot,18206
