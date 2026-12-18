@@ -6,7 +6,7 @@ Read AGENTS.md and PROJECT_CONTEXT.md first. Tutor mode: explain, review, give s
 "Read @AGENTS.md and @PROJECT_CONTEXT.md and @PLAN.md. We are on Phase N, task N.N. Do not write the script. Tell me what to print first and what to report back, then walk me through the first snippet line by line. I will write the code and paste it back for review."
 
 ## Timing
-Status as of 2026-11-27: Phases 1 to 3 are done. The presentation is 2026-12-08. Target: everything finished by Dec 2 to Dec 4, with Dec 5 to 7 as buffer and rehearsal.
+Status as of 2026-11-27: Phases 1 to 3 are done. The presentation was 2026-12-07 (moved from 2026-12-08). Target: everything finished by Dec 2 to Dec 4, with Dec 5 to 7 as buffer and rehearsal.
 Status as of 2026-12-05: Phases 1 to 4 are done; Phase 5 is done for 5.1 to 5.5 and 5.7 (shuffle check and all four modalities; the overnight results are recorded in the leakage audit); 5.6 and 5.8 are not done; the inner out-of-fold probabilities for Phases 6 and 7 are saved. Phases 6 to 10 have not started. The project is behind the day plan below (Phase 5 was due Nov 29). Next steps and the suggested cuts are in PROJECT_CONTEXT.MD.
 Schedule change (2026-12-03): the presentation is 2026-12-07, and programming ends Friday 2026-12-04. Overnight Dec 2-3: shuffle check, inner out-of-fold probabilities for all modalities, miRNA/Methy/CNV nested CV. Thursday Dec 3: node status (8b), fusion (6), calibration (7). Friday Dec 4: target ranking (9), then `src/report.py` and figures (10). The day plan below is kept for history.
 Tags: MUST / SHOULD / STRETCH. Cut order if behind: STRETCH, then radiology (Phase 8c, audit only), then ablations, then Workstream 2 recurrence, then slide imaging. Never cut: the leakage audit, the RNA-only line, the masked rediscovery.
@@ -188,8 +188,21 @@ Test: a toy table where a drug-link column would put the held-out gene first, an
 10.3 Update the proposal (student ID and UCI email are still placeholders), the README run steps, and the Progress log in PROJECT_CONTEXT.md.
 Slide claims: RNA elastic-net is pilot; any Top-file number is not a result; imaging is pilot or design; ranking is pilot for computed signals and design for the rest; nothing is validated.
 
+## Phase 11: External test on METABRIC (added 2026-12-17, after the course) [MUST]
+The frozen protocol is `docs/external_rule.md`, committed as `15c0207` before any METABRIC expression value was read. That file is the authority for this phase; this section only places it in the plan. Everything here is test-only: nothing is fitted, tuned or selected on METABRIC apart from the one named scaling exception in section 3 of the rule.
+Files: `docs/external_rule.md`, `src/metabric_predict.py`, `src/metabric_score.py`, `results/metabric/`.
+Data (verified 2026-12-16, local only, not committed): `data/raw/METABRIC/brca_metabric/`, files dated May 2025, from `https://datahub.assets.cbioportal.org/brca_metabric.tar.gz`. Expression is `data_mrna_illumina_microarray.txt` (689 MB, raw log2 Illumina HT-12 v3, 1,980 samples). Labels are the `CLAUDIN_SUBTYPE` patient attribute over all 1,980: LumA 700, LumB 475, Her2 224, Basal 209, Normal 148, claudin-low 218, NC 6; the five-class subset is 1,756. Patient and sample IDs are both `MB-0000`. There is no miRNA, so that model cannot be tested here.
+11.1 Clean the matrix in the fixed order (missing values, duplicates, no-variation genes, then z-score) and count the gene overlap. Go if at least 236 of the 262 core genes are shared; report total overlap for information only.
+11.2 Rerun the nested CV on TCGA restricted to shared genes, saving its predictions, scores and fold 0 pipeline, without touching `results/mrna_cv/`. Not optional: without it a drop cannot be split between losing genes and the new cohort.
+11.3 Refit the final model on all 671 with the same inner grid, save it, and commit its hash before any prediction.
+11.4 Scaling-invariance test, then the full TCGA plumbing check. Both must pass before METABRIC is predicted.
+11.5 `src/metabric_predict.py` writes predictions for all 1,980 patients and never opens a METABRIC clinical file; commit them; then `src/metabric_score.py` joins labels and scores.
+11.6 Report macro-F1 with a 2,000-resample bootstrap CI, macro-recall, per-class recall with CIs, the confusion matrix and the majority baseline (about 0.114), plus two differences: METABRIC against the shared-gene CV, and the shared-gene CV against 0.819.
+Bands, fixed in advance: 0.77 and above transfers, 0.65 to 0.77 transfers with loss, below 0.65 does not transfer well. The unrounded point estimate picks the band, and the word "validated" never appears without the score and band beside it.
+Test: predictions and labels join on patient ID with all 1,980 matching; script 1 never reads a clinical file.
+
 ## STRETCH (only after every MUST is done)
-- External check of the RNA model on METABRIC (cBioPortal), test only, never tuned on. Needs gene-name overlap and platform handling. This would be the only **validated** claim.
+- (Promoted to Phase 11 on 2026-12-17.) External check of the RNA model on METABRIC, test only. This is the only route to a claim that is not pilot.
 - Extra repeats of the outer CV, XGBoost on other modalities.
 - Stage 0 gate: tumor vs normal needs unselected GDC expression for normal samples (sample type 11; roughly a hundred, check the count). Tissue-of-origin and out-of-distribution checks need other cancer types. Design unless everything else is done.
 
@@ -203,7 +216,7 @@ Slide claims: RNA elastic-net is pilot; any Top-file number is not a result; ima
 - Dec 2: finish Phase 7; Phase 8b Workstream 2; write the rediscovery rule file; download DepMap, ChEMBL, Open Targets
 - Dec 3: Phase 9 ranking with what is on disk
 - Dec 4: Phase 10 report, figures, slides, proposal placeholders
-- Dec 5-7: buffer and rehearsal. Dec 8: presentation
+- Dec 5-6: buffer and rehearsal. Dec 7: presentation (moved from Dec 8)
 
 ## Three risks and the cut for each
 1. Nested CV on Original RNA is too slow or unstable for the small classes: cut XGBoost and extra modalities, keep one outer 5-fold, small inner grid, RNA elastic-net, majority baseline, CI, per-class recall. Fusion and imaging become design.

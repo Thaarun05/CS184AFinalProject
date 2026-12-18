@@ -76,15 +76,28 @@ Wide omics matrices stay in pandas (MySQL InnoDB allows at most 1,017 columns pe
 - 2026-12-03: PLAN.md, this file, `results/leakage_audit.md` and `docs/data_notes.md` updated; mRNA work committed as `06aa74f`.
 - 2026-12-03 (3 am): overnight batch launched by `scripts/run_overnight.sh` (written by Claude Code at the student's request): shuffle check (5.4), inner out-of-fold probabilities for every modality (for fusion and calibration), and nested CV for miRNA (k=345), Methy and CNV (5.5). New scripts `src/nested_cv.py` (shared helpers), `src/inner_oof.py`, `src/shuffle_check.py`. Settings written in the audit before any score; all steps dry-run first. Logs and exit codes in `results/logs/` (`status.txt`). Results not yet read.
 - 2026-12-05: overnight results read and recorded in the audit (all 8 steps exit 0, finished 03:44 on Dec 3). Shuffle check macro-F1 0.165 (CI 0.145 to 0.186), near chance. miRNA 0.721, Methy 0.715, CNV 0.528 (Normal recall 0.03); mRNA 0.819 is still the best. Inner out-of-fold probabilities saved for all four modalities. Pilot. Fusion will be reported beside every single modality because the best one was not named in advance. Next: Phase 6 fusion.
+- 2026-12-06: Phase 9 complete. `results/rediscovery_rule.md` was written before any ranking code, with its open questions resolved on 2026-12-05 and 2026-12-06, both before any DepMap score was inspected. `src/rank_targets.py` (with `tests/test_rank_targets.py`) ranks all 18,206 genes per group (Basal; LumA plus LumB; Her2) on six signals; a missing signal takes the median rank and the final rank is the mean of the six. Masked rediscovery, pass is the top 5% (rank 910 or better): PARP1 787 (Basal), CDK4 795 and CDK6 233 (Luminal), ERBB2 3 (Her2, a circular sanity check). All four pass. Limits, from `results/single_signal_ranks.csv`: druggability alone also passes all four, attribution alone finds only ERBB2, CDK4 and CDK6 pass through group-independent signals, safety is barely informative, and there are only four test genes. Pilot. Outputs: `results/rediscovery_results.csv`, `results/single_signal_ranks.csv`, `results/target_ranks_{basal,luminal,her2}.csv`, `results/top_classifier_genes.csv`.
+- 2026-12-07: presented (3 minutes, Group 49); graded 100 on the project and the presentation. The deck was built by `build_deck.py` (python-pptx) from `results/slide_numbers.csv` (49 numbers) and `results/figures/`; `src/make_figures.py` reads `results/` only and raises if a file is missing. Nine main slides plus backups covering model details, the pipeline architecture, per-fold settings and the six signals.
+- 2026-12-10: NeurIPS-format write-up finished (`CS184A_Final_Report.pdf`, with LaTeX source and 22 verified references). Every claim in it is labelled pilot, because no outside cohort had been tested. The deck and the paper are not tracked in this repo; committing their sources is still to do.
 - 2026-12-16: `docs/external_rule.md` written: the rule for testing the mRNA PAM50 model on METABRIC, set before any METABRIC expression value was read. Written in full by Claude Code at the student's explicit request (an exception to tutor mode, as with `src/nested_mrna.py`); the decisions are the student's and the student should be able to explain each section. Reviewed and revised 2026-12-17, then committed. Next: clean the METABRIC matrix and count the gene overlap (go if at least 236 of the 262 core genes are shared).
 
 ## Next steps
-Presentation 2026-12-07; programming ends Friday 2026-12-04.
-1. [done 2026-12-05] Overnight results checked and recorded in the audit, PLAN and this file. Nothing was retuned.
-2. Thursday Dec 3 daytime: Phase 8b node status (print cohort counts and write the N0/N+ mapping in `docs/` first), Phase 6 fusion (stacker trained on each outer fold's inner out-of-fold probabilities, applied to the outer-test probabilities), Phase 7 calibration and abstention on mRNA.
-3. Friday Dec 4: Phase 9 target ranking (write `results/rediscovery_rule.md` before any ranking code; signals without a file on disk are design), then `src/report.py` and figures from `results/` only. Rest of the schedule to be added.
-4. Cut if short: XGBoost (5.6), ablations, imaging and radiology (design slides), recurrence and distant metastasis (design or interval only). Never cut the leakage audit, the RNA-only line or the masked rediscovery.
-5. Still open: Phase 9 downloads (DepMap, Open Targets, ChEMBL, GDC mutations; report names and sizes first); `docs/target_registry.md` cohort counts; optional `src/cdr.py` cleanups; optional check of whether the PAM50 genes are among the mRNA columns.
+The course is over (presented 2026-12-07, graded 100). Work continues toward publication and, later, the web app. Venues: AACR late-breaking 2027-01-06 (eligibility unchecked), EACR 2027-03-02, ML4H 2027.
+
+**Current task: the METABRIC external test.** The rule is `docs/external_rule.md`, committed 2026-12-17 before any METABRIC expression value was read. This is the only route to a claim that is not pilot. In order:
+1. Clean the METABRIC matrix and count the gene overlap. Go if at least 236 of the 262 core genes are shared.
+2. Rerun the TCGA nested CV restricted to shared genes, so a drop can be split between losing genes and the new cohort.
+3. Refit the final model on all 671 TCGA patients with the same inner grid, save it, and commit its hash.
+4. Run both tests, scaling invariance first and then the full TCGA plumbing check. METABRIC is not predicted until both pass.
+5. Predict into `results/metabric/predictions.csv` and commit, then score in a separate run.
+
+After that, in rough order of value:
+6. Phase 6 fusion and Phase 7 calibration and abstention. Inner out-of-fold probabilities for all four modalities are already saved.
+7. Phase 8b node status, then the PFI Cox model (669 patients, 91 events, at most about 10 features).
+8. The model-first target pipeline: keep coefficient signs, map methylation probes and CNV features back to genes, grow the test set beyond four known targets with a matched null, and stop druggability dominating the rank sum.
+9. Imaging (IDC Path Foundation embeddings), SCAN-B as a second outside cohort, then the patient report and the web app.
+
+Still open from the course: the Phase 9 downloads exist on the Mac only and are not committed; `docs/target_registry.md` cohort counts; optional `src/cdr.py` cleanups; whether the PAM50 genes are among the 18,206 mRNA columns; the proposal's placeholder student ID and email; and the deck and paper sources are not in the repo.
 
 ## Longer docs (private Claude Docs, for reference only)
 - Proposal (class template): https://claude.ai/artifact/MrBBmWLuxyGP9e721pGWk6
