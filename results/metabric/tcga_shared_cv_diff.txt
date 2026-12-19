@@ -1,0 +1,45 @@
+# diff src/nested_mrna.py src/nested_mrna_shared.py (saved 2026-12-18 before the dry run; expected hunks only)
+7a8,9
+> import hashlib # computes the SHA-256 fingerprint of the saved fold 0 model file
+> import joblib  # saves the fitted fold 0 pipeline to disk, and loads it back for the plumbing check
+15c17
+< from sklearn.metrics import confusion_matrix, f1_score, precision_score, recall_score  # the scoring functions we report
+---
+> from sklearn.metrics import confusion_matrix, f1_score, precision_score, recall_score, accuracy_score  # the scoring functions we report
+28a31
+> SHARED_GENES_PATH = "results/metabric/shared_genes.csv"  # the genes shared between TCGA and METABRIC, found by src/metabric_overlap.py
+33c36
+< parser.add_argument("--out", default="results")  # option: folder to write outputs into (a dry run can point elsewhere)
+---
+> parser.add_argument("--out", default="results/metabric/tcga_shared_cv")  # option: folder to write outputs into (a dry run can point elsewhere)
+37c40,42
+< cv_dir = out / "mrna_cv"  # the sub-folder for this run's detailed outputs (the "/" joins path pieces)
+---
+> cv_dir = out  # the sub-folder for this run's detailed outputs (the "/" joins path pieces)
+> assert out.resolve() != Path("results").resolve(), "out must not be results/ itself"
+> assert Path("results/mrna_cv").resolve() not in [out.resolve(), *out.resolve().parents], "out must not be results/mrna_cv or inside it"
+41a47,55
+> 
+> shared = pd.read_csv(SHARED_GENES_PATH)["gene"]
+> assert len(shared) == 15455 and shared.is_unique, "shared gene list is not 15,455 unique symbols"
+> cols = ["mRNA__" + g for g in shared]
+> missing = [c for c in cols if c not in X.columns]
+> assert not missing, f"{len(missing)} shared genes not in X, e.g. {missing[:3]}"
+> X = X[cols]
+> assert list(X.columns) == cols and X.shape == (len(y), 15455), "gene order or shape changed"
+> 
+72a87,94
+> 
+>     if k == 0:
+>         model_path = cv_dir / "fold0_pipeline.joblib"
+>         joblib.dump(best, model_path)
+>         digest = hashlib.sha256(model_path.read_bytes()).hexdigest()
+>         (cv_dir / "fold0_pipeline.sha256").write_text(f"{digest}  {model_path.name}\n")
+>         print(f"fold 0 pipeline saved, sha256 {digest}", flush=True)
+> 
+145c167
+< row = {"model": "elasticnet_k2000", "modality": "mRNA", "n": n, "seed": SEED,  # start the results row: what model, which data, how many patients, which seed
+---
+> row = {"model": "elasticnet_k2000_shared", "modality": "mRNA", "n": n, "seed": SEED, "accuracy": accuracy_score(y_true, y_pred),  # start the results row: what model, which data, how many patients, which seed
+152a175
+> 
