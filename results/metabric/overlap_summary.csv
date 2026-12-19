@@ -1,0 +1,13 @@
+item,value
+raw,20603
+after_blank_symbols,20603
+after_missingness_cut,20603
+after_averaging_duplicates,20385
+after_sd_filter,20385
+core_genes,262
+core_shared,239
+core_cutoff,236
+tcga_genes,18206
+shared_genes,15455
+decision,GO
+missing_core_genes,BAIAP2.AS1;C1orf27;CA5BP1;EPB41L4A.AS2;GSG2;IFFO2;KIF1BP;LINC01315;LINC01956;LOC101927189;LOC283335;MIR568;MIR6073;MIR936;MKRN3;OVOL3;PICSAR;RAB6C.AS1;RNF182;SDPR;SMIM22;TLDC1;TPBG
