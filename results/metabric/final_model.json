@@ -1,0 +1,31 @@
+{
+  "sha256": "edf4a0b30a019fe2fe66502e2829aebf575928fe5bf9782b3c6d36243dfce3ab",
+  "C": 0.1,
+  "l1_ratio": 0.2,
+  "best_inner_macro_f1_tuning_score_not_a_result": 0.7924513305083738,
+  "n_iter": 2218,
+  "max_iter": 5000,
+  "nonzero_coefficients_per_class": {
+    "LumA": 284,
+    "Her2": 86,
+    "LumB": 247,
+    "Normal": 127,
+    "Basal": 129
+  },
+  "n_features": 15455,
+  "classes": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "versions": {
+    "python": "3.14.4",
+    "sklearn": "1.9.1",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "joblib": "1.6.0"
+  }
+}
