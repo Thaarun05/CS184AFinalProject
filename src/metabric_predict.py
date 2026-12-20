@@ -55,6 +55,7 @@ def predict(expr_path, out_path, n_patients, id_pattern):
     return out
 
 
+
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
@@ -64,3 +65,6 @@ if __name__ == "__main__":
     parser.add_argument("--id-pattern", default=r"MB-\d{4}")
     args = parser.parse_args()
     predict(args.expr, args.out, args.n_patients, args.id_pattern)
+
+
+
