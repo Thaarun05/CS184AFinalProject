@@ -74,4 +74,7 @@ Across all outcomes:
 
 ## Addenda
 
-None.
+**2026-12-21 (after the AUCs were computed; the rule itself was committed as `a6b9b14` before any AUC existed).** This addendum only narrows what rule 3 is allowed to claim. It changes no criterion, no threshold (0.05, 0.80) and no reading assigned to any class.
+- Rule 3 ("clearly lower") permits one claim: **the ranking is clearly worse than in TCGA, by the margin given** (the TCGA point estimate minus 0.05, compared with the upper end of the METABRIC interval).
+- It does **not** permit saying that the probabilities stop separating the class. Her2 (METABRIC AUC 0.911) and Normal (0.848) are far from chance.
+- The label "signal died" in the section 7 table is not used in any write-up; the wording is the permitted claim above, with the numbers.
