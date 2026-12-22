@@ -3,7 +3,7 @@
 Read this first in every new chat. It holds the decisions made so far. Update the "Progress log" at the end of each session.
 
 ## Who and what
-Thaarun, UCI CSE '28, bioinformatics minor. CS 184A (AI in Bio) final project. Presentation is 2026-12-07 (moved from Dec 8, noted 2026-12-03); all programming must be finished by Friday 2026-12-04. He will keep working on this research after the course and wants it to be publication-level (AACR, EACR, ML4H) and eventually a full-stack web app.
+Thaarun, UCI CSE '28, bioinformatics minor. CS 184A (AI in Bio) final project. The course is over: presented 2026-12-07 (moved from Dec 8), graded 100. He is continuing this research after the course and wants it to be publication-level (AACR, EACR, ML4H) and eventually a full-stack web app.
 
 **He wants to write the code himself and understand every line.** See AGENTS.md for how to behave.
 
@@ -90,7 +90,7 @@ Wide omics matrices stay in pandas (MySQL InnoDB allows at most 1,017 columns pe
 ## Next steps
 The course is over (presented 2026-12-07, graded 100). Work continues toward publication and, later, the web app. Venues: AACR late-breaking 2027-01-06 (eligibility unchecked), EACR 2027-03-02, ML4H 2027.
 
-**Current task: the METABRIC external test.** The rule is `docs/external_rule.md`, committed 2026-12-17 before any METABRIC expression value was read. This is the only route to a claim that is not pilot. In order:
+**The METABRIC external test is complete (2026-12-20, `3f2a201`): macro-F1 0.64, does not transfer well.** The rule is `docs/external_rule.md`, committed 2026-12-17 before any METABRIC expression value was read; it was never amended and has no addenda. The steps, all done:
 1. [done 2026-12-18: GO, 239 of 262] Clean the METABRIC matrix and count the gene overlap. Go if at least 236 of the 262 core genes are shared.
 2. [done 2026-12-19: macro-F1 0.789 (0.740 to 0.832)] Rerun the TCGA nested CV restricted to shared genes, so a drop can be split between losing genes and the new cohort.
 3. [done 2026-12-19: both pass] Run both tests, scaling invariance first and then the full TCGA plumbing check. METABRIC is not predicted until both pass.
